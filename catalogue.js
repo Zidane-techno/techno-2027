@@ -23,6 +23,10 @@ const NIVEAUX = [
     id: "5e", nom: "5e", discipline: "Technologie", couleur: "#3F7D20",
     sequences: [
       // { titre: "Titre de la séquence", theme: "Thème du programme", description: "Une phrase pour les élèves.", seances: 6, lien: "5e/ma-sequence.html", statut: "disponible" },
+      { titre: "La voiture autonome",
+        theme: "Séquence 3 · algorithme, chaînes d’énergie et d’information",
+        description: "Comment une voiture peut-elle circuler sans chauffeur ? Programme mBot et teste-le sur le simulateur.",
+        seances: 4, lien: "5e/voiture-autonome.html", statut: "disponible" },
     ]
   },
   {
