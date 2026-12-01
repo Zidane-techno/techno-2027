@@ -45,6 +45,10 @@ const NIVEAUX = [
         theme: "Séquence 2 · chaînes, programmation, matériaux",
         description: "Comment mBot transforme une information en mouvement, et avec quels matériaux il est fabriqué.",
         seances: 7, lien: "3e/mbot.html", statut: "disponible" },
+      { titre: "La poubelle connectée",
+        theme: "Cahier des charges, analyse fonctionnelle, chaînes",
+        description: "Comment une poubelle sait-elle qu’elle est pleine et prévient-elle le camion ? Diagrammes et simulateur.",
+        seances: 1, lien: "3e/poubelle-connectee.html", statut: "disponible" },
     ]
   },
   {
