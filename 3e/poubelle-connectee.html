@@ -188,7 +188,7 @@ td .cap{display:block;text-align:center;font-size:13px;color:var(--muted)}
 .actor{display:flex;flex-direction:column;align-items:center;font-size:30px;line-height:1}.actor span{font-size:12px;text-align:center;line-height:1.2;margin-top:2px}
 .dbox{border:1.5px solid #333;background:#fff;padding:6px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;font-size:13px}
 .dbox.main{font-weight:700;text-align:center;font-size:15px}
-.oval{border:1.5px solid #333;border-radius:50%;background:#fff;padding:8px 14px;width:28%;display:flex;justify-content:center}
+.oval{border:1.5px solid #333;border-radius:50%;background:#fff;padding:8px 16px;width:34%;display:flex;justify-content:center}
 .dia select{width:100%;font-size:12.5px;padding:3px}
 .dia-s{font-size:14px}
 .ibd{border:2px solid #333;border-radius:8px;padding:30px 10px 10px;position:relative;background:#fff;overflow-x:auto}
@@ -285,25 +285,26 @@ function ctxCheck(sec){
 }
 
 /* ---------- diagramme des cas d’utilisation ---------- */
-const UC_CAS = ['Jeter ses déchets','Vider la poubelle','Signaler son taux de remplissage','Produire de l’électricité','Rouler jusqu’au dépôt'];
-const UC_ACT = ['Les déchets','Le réseau 4G','Le soleil','Le vent'];
+const UC_CAS = ['Compacter les déchets','Informer sur le taux de remplissage','Alimenter en énergie'];
+const UC_ACT = ['Les déchets','Le réseau 4G','Le soleil','Le vent','L’eau'];
 function ucHTML(k){
   const sel = (i, opts, a) => selHTML(`${k}.${i}`, opts, a, 'Cas d’utilisation – élément '+i);
   return `<div class="dia" style="aspect-ratio:660/300"><div class="dia-t">Diagramme des cas d’utilisation</div>
-   <svg viewBox="0 0 660 300" preserveAspectRatio="none" aria-hidden="true"><rect x="160" y="45" width="190" height="250" fill="none" stroke="#333" stroke-width="1.5"/><g stroke="#333" stroke-width="1.5"><line x1="105" y1="120" x2="180" y2="128"/><line x1="105" y1="215" x2="180" y2="185"/><line x1="335" y1="128" x2="400" y2="125"/><line x1="335" y1="185" x2="400" y2="130"/><line x1="335" y1="250" x2="400" y2="250"/></g></svg>
-   <div class="dia-s" style="left:39%;top:17%"><b>Poubelle connectée</b></div>
+   <svg viewBox="0 0 660 300" preserveAspectRatio="none" aria-hidden="true"><rect x="128" y="45" width="254" height="250" fill="none" stroke="#333" stroke-width="1.5"/><g stroke="#333" stroke-width="1.5"><line x1="105" y1="120" x2="142" y2="128"/><line x1="105" y1="215" x2="142" y2="186"/><line x1="366" y1="128" x2="442" y2="128"/><line x1="366" y1="186" x2="442" y2="186"/><line x1="366" y1="249" x2="442" y2="249"/></g></svg>
+   <div class="dia-s" style="left:39%;top:19%"><b>Poubelle connectée</b></div><div class="dia-s note" style="left:80%;top:22%"><i>Acteurs non humains</i></div>
    <div class="actor" style="left:9%;top:42%">🧍<span>Utilisateur</span></div>
    <div class="actor" style="left:9%;top:75%">🧍<span>Conducteur du<br>camion poubelles</span></div>
    <div class="oval" style="left:38.5%;top:42.5%">${sel(1,UC_CAS,UC_CAS[0])}</div>
    <div class="oval" style="left:38.5%;top:62%">${sel(2,UC_CAS,UC_CAS[1])}</div>
    <div class="oval" style="left:38.5%;top:83%">${sel(3,UC_CAS,UC_CAS[2])}</div>
-   <div class="dbox" style="left:77%;top:42%;width:30%"><i class="note">acteur non humain</i>${sel(4,UC_ACT,UC_ACT[0])}</div>
-   <div class="dbox" style="left:77%;top:83%;width:30%"><i class="note">acteur non humain</i>${sel(5,UC_ACT,UC_ACT[1])}</div></div>`;
+   <div class="dbox" style="left:80%;top:42.5%;width:26%">${sel(4,UC_ACT,UC_ACT[0])}</div>
+   <div class="dbox" style="left:80%;top:62%;width:26%">${sel(5,UC_ACT,UC_ACT[1])}</div>
+   <div class="dbox" style="left:80%;top:83%;width:26%">${sel(6,UC_ACT,UC_ACT[2])}</div></div>`;
 }
 
 /* ---------- diagramme de blocs internes ---------- */
 const IBD_F = ['Acquérir','Traiter','Communiquer','Alimenter','Distribuer','Convertir','Transmettre'];
-const IBD_E = ['Capteur à ultrasons','Interface programmable (carte Arduino)','Module de communication sans fil (4G)','Voyants vert / orange / rouge','Liaison filaire (câbles)','Panneau solaire et batterie','Carte de commande du moteur','Moteur électrique','Système vis sans fin'];
+const IBD_E = ['Capteur à ultrasons','Interface programmable (carte Arduino)','Module de communication sans fil (4G)','Voyants vert / orange / rouge','Liaison filaire (câbles)','Panneau solaire et batterie','Carte de puissance','Moteur électrique','Système vis sans fin'];
 const IBD_N = ['Énergie solaire (lumineuse)','Énergie électrique','Énergie mécanique de rotation','Énergie mécanique de translation','Énergie thermique'];
 function ibdHTML(k){
   let i = 0;
@@ -316,7 +317,7 @@ function ibdHTML(k){
     <div class="ib-col"><div class="ib-line">${ar(3)}${blk('Communiquer','Module de communication sans fil (4G)','inf','📶')}<span class="ib-ar">→</span><span class="ib-io">🖥️<small>service de collecte</small></span></div>
      <div class="ib-line">${ar(4)}${blk('Communiquer','Voyants vert / orange / rouge','inf','🚦')}<span class="ib-ar">→</span><span class="ib-io">👁️<small>utilisateur</small></span></div>
      <div class="ib-line">${ar(5)}${blk('Communiquer','Liaison filaire (câbles)','inf','🔌')}<span class="ib-ar">↓ ordres</span></div></div></div>
-   <div class="ib-row en"><span class="ib-io">☀️</span><span class="ib-ar">→</span>${blk('Alimenter','Panneau solaire et batterie','ene')}<span class="ib-ar">→</span>${blk('Distribuer','Carte de commande du moteur','ene')}<span class="ib-ar">→</span>${blk('Convertir','Moteur électrique','ene')}<span class="ib-ar">→</span>${blk('Transmettre','Système vis sans fin','ene')}<span class="ib-ar">→</span><span class="ib-io">🗜️<small>déchets compactés</small></span></div>
+   <div class="ib-row en"><span class="ib-io">☀️</span><span class="ib-ar">→</span>${blk('Alimenter','Panneau solaire et batterie','ene')}<span class="ib-ar">→</span>${blk('Distribuer','Carte de puissance','ene')}<span class="ib-ar">→</span>${blk('Convertir','Moteur électrique','ene')}<span class="ib-ar">→</span>${blk('Transmettre','Système vis sans fin','ene')}<span class="ib-ar">→</span><span class="ib-io">🗜️<small>déchets compactés</small></span></div>
    <div class="ib-ens"><div><small>Énergie entrante</small>${en('Énergie solaire (lumineuse)',1)}</div><div><small>Alimenter → Distribuer</small>${en('Énergie électrique',2)}</div><div><small>Distribuer → Convertir</small>${en('Énergie électrique',3)}</div><div><small>Convertir → Transmettre</small>${en('Énergie mécanique de rotation',4)}</div></div>
    <div class="ib-leg"><span class="inf">Chaîne d’information</span><span class="ene">Chaîne d’énergie</span></div></div>`;
 }
@@ -392,7 +393,7 @@ const SEANCES = [
       {t:'pouce', text:'Les panneaux solaires font partie de la poubelle : ce ne sont donc pas des éléments du milieu extérieur.'}
     ]},
     {t:'act', icon:'pen', label:'3', title:'Le diagramme des cas d’utilisation', color:'var(--energie)', check:1, blocks:[
-      {t:'p', html:'<p>Un <b>cas d’utilisation</b> décrit ce que fait le système pour un acteur ; il s’écrit avec un <b>verbe à l’infinitif</b>. Les acteurs peuvent être humains ou non humains.</p><b class="consigne">Termine le diagramme : indique les cas d’utilisation puis les acteurs non humains.</b>'},
+      {t:'p', html:'<p>Un <b>cas d’utilisation</b> décrit ce que fait le système pour un acteur ; il s’écrit avec un <b>verbe à l’infinitif</b>. Les acteurs peuvent être humains ou non humains.</p><b class="consigne">Termine le diagramme : place les cas d’utilisation (compacter les déchets, informer sur le taux de remplissage, alimenter en énergie), puis les trois acteurs non humains.</b>'},
       {t:'uc', k:'uc'}
     ]},
     {t:'act', icon:'exp', label:'Simulateur', title:'Comment fonctionne la poubelle ?', color:'var(--rfid)', check:1, blocks:[
@@ -408,11 +409,11 @@ const SEANCES = [
     {t:'act', icon:'doc', label:'4', title:'Analyse fonctionnelle : fonctions et solutions techniques', color:'var(--info)', check:1, blocks:[
       {t:'img', src:'figure', w:640, cap:'Figure 1 – La poubelle connectée et ses composants'},
       {t:'box', cls:'retiens', html:'<b>Définitions.</b><ul><li>Une <b>fonction technique</b> répond à la question : que doit faire l’objet pour réaliser sa fonction d’usage ?</li><li>Une <b>solution technique</b> est la réalisation concrète (pièce mécanique, électronique…) de la fonction technique. Elle répond à la question : comment est fait l’objet ?</li></ul>'},
-      (()=>{ const FT=['Mesurer le taux de remplissage','Traiter les informations','Afficher le taux de remplissage','Communiquer avec le service de collecte','Compacter les déchets','Stocker l’énergie électrique','Produire de l’énergie électrique'];
-             const ST=['Capteur à ultrasons','Interface programmable (carte Arduino)','Voyants vert / orange / rouge','Module de communication sans fil (4G)','Moteur et système vis sans fin','Batterie','Panneau solaire'];
+      (()=>{ const FT=['Mesurer le taux de remplissage','Traiter les informations','Afficher le taux de remplissage','Communiquer avec le service de collecte','Compacter les déchets','Produire et stocker l’énergie électrique'];
+             const ST=['Capteur à ultrasons','Interface programmable (carte Arduino)','Voyants vert / orange / rouge','Module de communication sans fil (4G)','Moteur et système vis sans fin','Panneau solaire et batterie'];
         return {t:'table', k:'ftst', head:['Fonctions techniques','Solutions techniques'], rows:[
           [FT[0],{sel:ST,a:ST[0]}],[FT[1],{sel:ST,a:ST[1]}],[FT[2],{sel:ST,a:ST[2]}],[FT[3],{sel:ST,a:ST[3]}],
-          [{sel:FT,a:FT[4]},ST[4]],[{sel:FT,a:FT[5]},ST[5]],[{sel:FT,a:FT[6]},ST[6]]]}; })()
+          [{sel:FT,a:FT[4]},ST[4]],[{sel:FT,a:FT[5]},ST[5]]]}; })()
     ]},
     {t:'act', icon:'pen', label:'5', title:'Le diagramme de blocs internes', color:'var(--navy)', check:1, blocks:[
       {t:'p', html:'<b class="consigne">Termine le diagramme de blocs internes (chaîne d’information et chaîne d’énergie) :</b><ul><li>indique les <b>fonctions</b> assurées (verbe à l’infinitif) ;</li><li>indique les <b>éléments</b> de la poubelle connectée qui assurent chaque fonction ;</li><li>indique les <b>énergies</b>.</li></ul>'},
@@ -422,7 +423,7 @@ const SEANCES = [
     {t:'loin', k:'loin', text:'Cite deux avantages de la poubelle connectée pour la ville et pour l’environnement.'},
     {t:'retiens', html:'<p>La <b>fonction d’usage</b> de la poubelle connectée : recevoir les déchets en optimisant leur collecte. Le <b>diagramme de contexte</b> montre les éléments du milieu extérieur (soleil, réseau 4G, déchets, utilisateur, conducteur) ; le <b>diagramme des cas d’utilisation</b> montre ce que fait le système pour chaque acteur. Chaque <b>fonction technique</b> est réalisée par une <b>solution technique</b>. Le <b>diagramme de blocs internes</b> montre la chaîne d’information (acquérir, traiter, communiquer) qui commande la chaîne d’énergie (alimenter, distribuer, convertir, transmettre).</p>'}
    ],
-   corr:`<p><b>Mission :</b> <span class="ans">recevoir les déchets des usagers en augmentant sa capacité grâce au compactage, et prévenir le service de collecte quand elle est pleine, pour optimiser les tournées des camions</span>.</p><p><b>Contexte :</b> <span class="ans">le soleil, le réseau 4G, les déchets</span> (les panneaux solaires font partie du système).</p><p><b>Cas d’utilisation :</b> <span class="ans">jeter ses déchets (utilisateur, déchets) ; vider la poubelle (conducteur, déchets) ; signaler son taux de remplissage (réseau 4G)</span>.</p><p><b>Blocs internes :</b> <span class="ans">Acquérir – capteur à ultrasons ; Traiter – interface programmable ; Communiquer – module 4G / voyants / câbles ; Alimenter – panneau solaire et batterie ; Distribuer – carte de commande du moteur ; Convertir – moteur ; Transmettre – vis sans fin. Énergies : solaire → électrique → électrique → mécanique de rotation</span>.</p><p><b>Plus loin :</b> <span class="ans">moins de passages de camions (moins de carburant et de CO₂, moins de bruit), pas de poubelles qui débordent, plus de déchets stockés grâce au compactage</span>.</p>`
+   corr:`<p><b>Mission :</b> <span class="ans">recevoir les déchets des usagers en augmentant sa capacité grâce au compactage, et prévenir le service de collecte quand elle est pleine, pour optimiser les tournées des camions</span>.</p><p><b>Contexte :</b> <span class="ans">le soleil, le réseau 4G, les déchets</span> (les panneaux solaires font partie du système).</p><p><b>Cas d’utilisation :</b> <span class="ans">compacter les déchets (utilisateur, les déchets) ; informer sur le taux de remplissage (conducteur, le réseau 4G) ; alimenter en énergie (le soleil)</span>.</p><p><b>Blocs internes :</b> <span class="ans">Acquérir – capteur à ultrasons ; Traiter – interface programmable ; Communiquer – module 4G / voyants / câbles ; Alimenter – panneau solaire et batterie ; Distribuer – carte de puissance ; Convertir – moteur ; Transmettre – vis sans fin. Énergies : solaire → électrique → électrique → mécanique de rotation</span>.</p><p><b>Plus loin :</b> <span class="ans">moins de passages de camions (moins de carburant et de CO₂, moins de bruit), pas de poubelles qui débordent, plus de déchets stockés grâce au compactage</span>.</p>`
  }
 ];
 
@@ -594,9 +595,9 @@ function renderRetiens(){
   const R = (t, col, html) => `<section class="card retiens" style="border-color:${col}"><h2 style="color:${col}">${t}</h2>${html}</section>`;
   app.innerHTML = `<section class="head" style="--c:var(--info)"><span class="k">Traces écrites</span><h1>Je retiens – La poubelle connectée</h1></section>
   ${R('1. Le besoin et la fonction d’usage','var(--info)','<p>La <b>fonction d’usage</b> (ou mission) répond à la question « À quoi sert l’objet ? ». La poubelle connectée reçoit les déchets en augmentant sa capacité grâce au <b>compactage</b> et prévient le service de collecte quand elle est pleine : les tournées des camions sont optimisées.</p>')}
-  ${R('2. Le diagramme de contexte et les cas d’utilisation','var(--synth)','<p>Les <b>éléments du milieu extérieur</b> entourent l’objet sans en faire partie mais sont en relation avec lui : le soleil, le réseau 4G, les déchets, l’utilisateur, le conducteur du camion. Le <b>diagramme des cas d’utilisation</b> indique ce que fait le système pour chaque acteur (verbes à l’infinitif) : jeter ses déchets, vider la poubelle, signaler son taux de remplissage.</p>')}
-  ${R('3. Fonctions techniques et solutions techniques','var(--energie)','<div class="tw"><table><thead><tr><th>Fonction technique (que doit faire l’objet ?)</th><th>Solution technique (comment est-il fait ?)</th></tr></thead><tbody>'+[['Mesurer le taux de remplissage','Capteur à ultrasons'],['Traiter les informations','Interface programmable (carte Arduino)'],['Afficher le taux de remplissage','Voyants vert / orange / rouge'],['Communiquer avec le service de collecte','Module sans fil (4G)'],['Compacter les déchets','Moteur et système vis sans fin'],['Stocker l’énergie électrique','Batterie'],['Produire de l’énergie électrique','Panneau solaire']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</tbody></table></div>')}
-  ${R('4. Le diagramme de blocs internes','var(--navy)','<p><b>Chaîne d’information</b> : ACQUÉRIR (capteur à ultrasons) → TRAITER (interface programmable) → COMMUNIQUER (module 4G, voyants, câbles).<br><b>Chaîne d’énergie</b> : ALIMENTER (panneau solaire et batterie) → DISTRIBUER (carte de commande du moteur) → CONVERTIR (moteur : énergie électrique → énergie mécanique de rotation) → TRANSMETTRE (vis sans fin : compactage).<br>La chaîne d’information <b>commande</b> la chaîne d’énergie.</p>')}
+  ${R('2. Le diagramme de contexte et les cas d’utilisation','var(--synth)','<p>Les <b>éléments du milieu extérieur</b> entourent l’objet sans en faire partie mais sont en relation avec lui : le soleil, le réseau 4G, les déchets, l’utilisateur, le conducteur du camion. Le <b>diagramme des cas d’utilisation</b> indique ce que fait le système pour chaque acteur (verbes à l’infinitif) : compacter les déchets, informer sur le taux de remplissage, alimenter en énergie.</p>')}
+  ${R('3. Fonctions techniques et solutions techniques','var(--energie)','<div class="tw"><table><thead><tr><th>Fonction technique (que doit faire l’objet ?)</th><th>Solution technique (comment est-il fait ?)</th></tr></thead><tbody>'+[['Mesurer le taux de remplissage','Capteur à ultrasons'],['Traiter les informations','Interface programmable (carte Arduino)'],['Afficher le taux de remplissage','Voyants vert / orange / rouge'],['Communiquer avec le service de collecte','Module sans fil (4G)'],['Compacter les déchets','Moteur et système vis sans fin'],['Produire et stocker l’énergie électrique','Panneau solaire et batterie']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</tbody></table></div>')}
+  ${R('4. Le diagramme de blocs internes','var(--navy)','<p><b>Chaîne d’information</b> : ACQUÉRIR (capteur à ultrasons) → TRAITER (interface programmable) → COMMUNIQUER (module 4G, voyants, câbles).<br><b>Chaîne d’énergie</b> : ALIMENTER (panneau solaire et batterie) → DISTRIBUER (carte de puissance) → CONVERTIR (moteur : énergie électrique → énergie mécanique de rotation) → TRANSMETTRE (vis sans fin : compactage).<br>La chaîne d’information <b>commande</b> la chaîne d’énergie.</p>')}
   <div class="pn"><a class="btn light" href="#accueil">← Sommaire</a></div>`;
   window.scrollTo(0,0);
 }
