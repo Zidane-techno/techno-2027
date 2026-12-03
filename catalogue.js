@@ -11,7 +11,7 @@ const SITE = {
   titre: "Technologie & SNT",
   sousTitre: "Les séquences de la 5e à la seconde, à faire en classe ou à la maison.",
   etablissement: "",          // ex. "Collège Jean Moulin" (laisser "" pour ne rien afficher)
-  professeur: ""              // ex. "M. Dupont"
+  professeur: "Conçu par Mohamed Ben Zidane"   // ex. "M. Dupont"
 };
 
 /* statut : "disponible" (carte cliquable) ou "bientot" (carte grisée « Bientôt »)
