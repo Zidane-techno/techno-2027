@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation – Chaîne d’énergie de la poubelle connectée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1F4E79;--info:#2E75B6;--ene:#C55A11;--ok:#2E7D32;--bg:#EEF3F8;--ink:#1B2430;--muted:#566273;--line:#C9D4E0;--soft:#F5F8FB;
+  --lum:#F2A900;--elec:#1E6FD9;--rot:#E07B00;--tra:#C62828;--th:#B3261E;
+  --display:"Lexend","Segoe UI",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+h1,h2{font-family:var(--display);margin:0}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top a{color:#fff;text-decoration:none;font-family:var(--display);font-weight:600}
+.top small{opacity:.8}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 50px;display:flex;flex-direction:column;gap:16px}
+.head{background:var(--ene);color:#fff;border-radius:18px;padding:20px 24px}
+.head .k{font-family:var(--display);font-size:14px;text-transform:uppercase;letter-spacing:.08em;opacity:.9}
+.head h1{font-size:28px;line-height:1.15;margin:4px 0 6px}
+.head p{margin:0;color:#FDEBDD}
+.card{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(20,40,70,.08)}
+.stage{overflow-x:auto}
+svg#sim{width:100%;min-width:820px;height:auto;display:block}
+.ctrl{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media (max-width:760px){.ctrl{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:2px solid transparent;border-radius:10px;padding:8px 14px;font-family:var(--display);font-weight:600;font-size:15px;cursor:pointer;background:var(--info);color:#fff}
+.btn.light{background:#fff;color:var(--navy);border-color:var(--line)}
+.btn.ene{background:var(--ene)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
+label.sl{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--lum)}
+.data{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.data div{background:var(--soft);border-radius:8px;padding:6px 10px}
+.data small{display:block;color:var(--muted);font-size:13px}
+.data b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.msg{border-left:6px solid var(--ene);background:#FDF1E9;border-radius:8px;padding:10px 14px;min-height:64px}
+.msg b{color:var(--ene)}
+.info{border-left:6px solid var(--navy);background:var(--soft);border-radius:8px;padding:10px 14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:26px;height:6px;border-radius:3px;display:inline-block}
+.note{font-size:14px;color:var(--muted);margin:0}
+/* animations */
+.flow{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:1 16;opacity:0;transition:opacity .3s}
+.flow.on{opacity:1;animation:dash .55s linear infinite}
+.slow .flow.on{animation-duration:1.6s}
+@keyframes dash{to{stroke-dashoffset:-17}}
+.pipe{fill:none;stroke:#D5DCE5;stroke-width:12;stroke-linecap:round}
+.spin{transform-box:fill-box;transform-origin:center}
+.spin.on{animation:spin .5s linear infinite}
+.slow .spin.on{animation-duration:1.5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.screw{stroke-dasharray:8 8}
+.screw.on{animation:dash2 .35s linear infinite}
+.slow .screw.on{animation-duration:1s}
+@keyframes dash2{to{stroke-dashoffset:-16}}
+.blk{cursor:pointer}
+.blk rect.box{transition:stroke-width .2s}
+.blk:hover rect.box,.blk.sel rect.box{stroke-width:4}
+.blk:focus{outline:none}.blk:focus-visible rect.box{stroke:#F2A900;stroke-width:4}
+.ray{stroke:var(--lum);stroke-width:4;stroke-linecap:round;transition:opacity .4s}
+.heat{opacity:0;transition:opacity .3s}.heat.on{opacity:1}
+.heat.on path{animation:rise 1s ease-in infinite}
+@keyframes rise{from{transform:translateY(6px);opacity:.2}to{transform:translateY(-8px);opacity:1}}
+#plate{transition:transform 1.6s ease-in-out}
+#waste{transition:height 1.2s ease-in-out, y 1.2s ease-in-out}
+.ordre{opacity:.25;transition:opacity .3s}.ordre.on{opacity:1}
+@media (prefers-reduced-motion: reduce){.flow.on,.spin.on,.screw.on,.heat.on path{animation-duration:3s}}
+</style>
+</head>
+<body>
+<header class="top"><a href="poubelle-connectee.html">← La poubelle connectée</a><a href="../index.html" style="opacity:.85">Tous les niveaux</a><small>Technologie 3e · Simulation</small></header>
+<main class="wrap">
+ <section class="head"><span class="k">Simulation</span><h1>La chaîne d’énergie de la poubelle connectée</h1>
+  <p>Remplis la poubelle, règle le soleil et observe comment l’énergie circule jusqu’au compactage des déchets. Clique sur un bloc pour savoir ce qu’il fait.</p></section>
+
+ <section class="card stage" id="stage">
+ <svg id="sim" style="font-family:Atkinson Hyperlegible,Segoe UI,Arial,sans-serif" viewBox="0 0 1000 560" role="img" aria-label="Schéma animé de la chaîne d’énergie : soleil, alimenter, distribuer, convertir, transmettre, compacter">
+  <defs>
+   <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker>
+   <marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2E5FB6"/></marker>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="sky1" stop-color="#BFE3FF"/><stop offset="1" id="sky2" stop-color="#EEF7FF"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1000" height="560" rx="12" fill="url(#sky)"/>
+  <!-- soleil / lune -->
+  <g id="sun" transform="translate(80 70)">
+   <g id="rays"></g>
+   <circle r="30" fill="#FFC928" stroke="#F2A900" stroke-width="3" id="sunDisk"/>
+  </g>
+  <g id="moon" transform="translate(80 70)" opacity="0"><circle r="26" fill="#F4F1DE"/><circle r="26" cx="12" cy="-8" fill="#1d2a44"/></g>
+  <text x="58" y="134" text-anchor="middle" font-family="Lexend, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1B2430" id="sunLab">Soleil</text>
+
+  <!-- chaîne d'information (ordre) -->
+  <g>
+   <rect x="300" y="24" width="250" height="62" rx="10" fill="#EEF3FD" stroke="#2E5FB6" stroke-width="2" stroke-dasharray="6 4"/>
+   <text x="425" y="48" text-anchor="middle" font-family="Lexend, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#2E5FB6">Chaîne d’information</text>
+   <text x="425" y="68" text-anchor="middle" font-size="13" fill="#2E5FB6">capteur → carte Arduino → ordre</text>
+   <line x1="372" y1="86" x2="372" y2="196" stroke="#2E5FB6" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#arg)" class="ordre" id="ordreLine"/>
+   <g class="ordre" id="ordreTag"><rect x="382" y="120" width="140" height="28" rx="14" fill="#2E5FB6"/><text x="452" y="139" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">ORDRE : compacter</text></g>
+  </g>
+
+  <!-- tuyaux d'énergie -->
+  <path class="pipe" d="M100 110 L100 196"/>
+  <path class="pipe" d="M210 260 L262 260"/>
+  <path class="pipe" d="M482 260 L522 260"/>
+  <path class="pipe" d="M690 260 L732 260"/>
+  <path class="pipe" d="M840 260 L872 260"/>
+  <path class="flow" id="f0" stroke="var(--lum)" d="M100 108 L100 196"/>
+  <path class="flow" id="fc" stroke="var(--elec)" d="M150 300 L150 250"/>
+  <path class="flow" id="f1" stroke="var(--elec)" d="M210 260 L262 260"/>
+  <path class="flow" id="f2" stroke="var(--elec)" d="M482 260 L522 260"/>
+  <path class="flow" id="f3" stroke="var(--rot)" d="M690 260 L732 260"/>
+  <path class="flow" id="f4" stroke="var(--tra)" d="M840 260 L872 260"/>
+
+  <!-- étiquettes d'énergie -->
+  <g font-size="12.5" font-weight="700" text-anchor="middle">
+   <text x="112" y="150" fill="#9A6A00" text-anchor="start" id="lumLab">Énergie lumineuse</text>
+   <text x="236" y="170" fill="var(--elec)"><tspan x="236">Énergie</tspan><tspan x="236" dy="15">électrique</tspan></text>
+   <text x="502" y="350" fill="var(--elec)"><tspan x="502">Énergie</tspan><tspan x="502" dy="15">électrique</tspan><tspan x="502" dy="15">distribuée</tspan></text>
+   <text x="711" y="350" fill="var(--rot)"><tspan x="711">Énergie</tspan><tspan x="711" dy="15">mécanique</tspan><tspan x="711" dy="15">de rotation</tspan></text>
+   <text x="925" y="160" fill="var(--tra)"><tspan x="925">Énergie mécanique</tspan><tspan x="925" dy="15">de translation</tspan></text>
+  </g>
+  <g stroke="#9AA6B5" stroke-width="1" stroke-dasharray="3 3"><line x1="236" y1="190" x2="236" y2="252"/><line x1="502" y1="268" x2="502" y2="336"/><line x1="711" y1="268" x2="711" y2="336"/></g>
+
+  <!-- ALIMENTER -->
+  <g class="blk" data-b="alim" tabindex="0" role="button" aria-label="Bloc Alimenter">
+   <rect class="box" x="20" y="196" width="190" height="200" rx="12" fill="#FDF1E9" stroke="var(--ene)" stroke-width="2"/>
+   <text x="115" y="218" text-anchor="middle" font-family="Lexend, Segoe UI, Arial, sans-serif" font-weight="700" font-size="15" fill="var(--ene)">ALIMENTER</text>
+   <!-- panneau -->
+   <g transform="translate(40 228)"><rect width="120" height="34" fill="#1F3A68" stroke="#0e1d38" stroke-width="2"/><g stroke="#6F8FC4" stroke-width="1"><line x1="30" y1="0" x2="30" y2="34"/><line x1="60" y1="0" x2="60" y2="34"/><line x1="90" y1="0" x2="90" y2="34"/><line x1="0" y1="17" x2="120" y2="17"/></g></g>
+   <text x="100" y="278" text-anchor="middle" font-size="12">Panneau solaire</text>
+   <!-- batterie -->
+   <g transform="translate(55 304)"><rect width="84" height="40" rx="5" fill="#fff" stroke="#333" stroke-width="2.5"/><rect x="84" y="12" width="7" height="16" fill="#333"/>
+    <rect id="batFill" x="4" y="4" width="76" height="32" rx="3" fill="#43A047"/><text id="batTxt" x="42" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#111">80 %</text></g>
+   <text x="100" y="362" text-anchor="middle" font-size="12">Batterie</text>
+   <text x="115" y="384" text-anchor="middle" font-size="11.5" fill="#555" id="batState">en charge</text>
+  </g>
+
+  <!-- DISTRIBUER -->
+  <g class="blk" data-b="dist" tabindex="0" role="button" aria-label="Bloc Distribuer">
+   <rect class="box" x="262" y="196" width="220" height="130" rx="12" fill="#FDF1E9" stroke="var(--ene)" stroke-width="2"/>
+   <text x="372" y="218" text-anchor="middle" font-family="Lexend, Segoe UI, Arial, sans-serif" font-weight="700" font-size="15" fill="var(--ene)">DISTRIBUER</text>
+   <g transform="translate(302 232)"><rect width="140" height="58" rx="6" fill="#2E7D32"/><g fill="#C8E6C9"><rect x="10" y="10" width="26" height="18" rx="2"/><rect x="44" y="10" width="20" height="12"/><rect x="72" y="8" width="10" height="40" fill="#111"/><rect x="90" y="8" width="10" height="40" fill="#111"/></g>
+    <circle id="ledPow" cx="124" cy="16" r="7" fill="#4a5a4a"/><text x="70" y="52" text-anchor="middle" font-size="10" fill="#fff">transistors / relais</text></g>
+   <text x="372" y="312" text-anchor="middle" font-size="12">Carte de puissance</text>
+  </g>
+
+  <!-- CONVERTIR -->
+  <g class="blk" data-b="conv" tabindex="0" role="button" aria-label="Bloc Convertir">
+   <rect class="box" x="522" y="196" width="168" height="130" rx="12" fill="#FDF1E9" stroke="var(--ene)" stroke-width="2"/>
+   <text x="606" y="218" text-anchor="middle" font-family="Lexend, Segoe UI, Arial, sans-serif" font-weight="700" font-size="15" fill="var(--ene)">CONVERTIR</text>
+   <rect x="560" y="236" width="66" height="50" rx="8" fill="#8D99A6" stroke="#333" stroke-width="2"/>
+   <rect x="626" y="254" width="22" height="12" fill="#555"/>
+   <g class="spin" id="rotor"><circle cx="593" cy="261" r="18" fill="#B0BAC5" stroke="#333" stroke-width="1.5"/><path d="M593 245 L593 277 M577 261 L609 261" stroke="#333" stroke-width="3"/></g>
+   <text x="606" y="312" text-anchor="middle" font-size="12">Moteur électrique</text>
+   <g class="heat" id="heat" fill="none" stroke="var(--th)" stroke-width="2.5" stroke-linecap="round">
+    <path d="M580 182 q6 -8 0 -16 q-6 -8 0 -16"/><path d="M600 182 q6 -8 0 -16 q-6 -8 0 -16"/><path d="M620 182 q6 -8 0 -16 q-6 -8 0 -16"/>
+    <text x="606" y="130" text-anchor="middle" font-size="11.5" fill="var(--th)" stroke="none" font-weight="700">Énergie thermique (pertes)</text>
+   </g>
+  </g>
+
+  <!-- TRANSMETTRE -->
+  <g class="blk" data-b="trans" tabindex="0" role="button" aria-label="Bloc Transmettre">
+   <rect class="box" x="732" y="196" width="108" height="130" rx="12" fill="#FDF1E9" stroke="var(--ene)" stroke-width="2"/>
+   <text x="786" y="218" text-anchor="middle" font-family="Lexend, Segoe UI, Arial, sans-serif" font-weight="700" font-size="13.5" fill="var(--ene)">TRANSMETTRE</text>
+   <rect x="777" y="230" width="18" height="70" rx="3" fill="#C9CFD6" stroke="#333" stroke-width="1.5"/>
+   <path class="screw" id="screw" d="M777 232 L795 240 M777 240 L795 248 M777 248 L795 256 M777 256 L795 264 M777 264 L795 272 M777 272 L795 280 M777 280 L795 288 M777 288 L795 296" stroke="#333" stroke-width="2"/>
+   <text x="786" y="314" text-anchor="middle" font-size="11.5">Vis sans fin</text>
+  </g>
+
+  <!-- POUBELLE (action) -->
+  <g class="blk" data-b="bin" tabindex="0" role="button" aria-label="La poubelle : compacter les déchets">
+   <rect class="box" x="872" y="196" width="112" height="300" rx="12" fill="#fff" stroke="#555" stroke-width="2"/>
+   <text x="928" y="218" text-anchor="middle" font-family="Lexend, Segoe UI, Arial, sans-serif" font-weight="700" font-size="13" fill="#333">COMPACTER</text>
+   <rect x="888" y="232" width="80" height="230" fill="#E4E8EC" stroke="#555" stroke-width="2"/>
+   <rect id="waste" x="890" y="462" width="76" height="0" fill="#7a5a3a"/>
+   <g id="plate"><rect x="890" y="234" width="76" height="10" fill="#C62828"/><rect x="924" y="226" width="8" height="10" fill="#555"/></g>
+   <line x1="888" y1="347" x2="968" y2="347" stroke="#E07B00" stroke-width="1.5" stroke-dasharray="4 3"/>
+   <text x="970" y="344" font-size="10" fill="#E07B00" text-anchor="end">50 %</text>
+   <line x1="888" y1="278" x2="968" y2="278" stroke="#C62828" stroke-width="1.5" stroke-dasharray="4 3"/>
+   <text x="970" y="275" font-size="10" fill="#C62828" text-anchor="end">80 %</text>
+   <text x="928" y="484" text-anchor="middle" font-size="12" font-weight="700" id="tauxTxt">0 %</text>
+  </g>
+
+  <!-- arrow chain names -->
+  <rect x="20" y="420" width="820" height="40" rx="20" fill="var(--ene)"/>
+  <text x="430" y="446" text-anchor="middle" fill="#fff" font-family="Lexend, Segoe UI, Arial, sans-serif" font-weight="700" font-size="16">CHAÎNE D’ÉNERGIE : Alimenter → Distribuer → Convertir → Transmettre → Agir</text>
+  <text x="20" y="500" font-size="13" fill="#333" id="statusSvg">État : en attente</text>
+ </svg>
+ <div class="legend" style="margin-top:8px">
+  <span><i style="background:var(--lum)"></i>énergie lumineuse</span><span><i style="background:var(--elec)"></i>énergie électrique</span><span><i style="background:var(--rot)"></i>énergie mécanique de rotation</span><span><i style="background:var(--tra)"></i>énergie mécanique de translation</span><span><i style="background:var(--th)"></i>énergie thermique (pertes)</span>
+ </div>
+ </section>
+
+ <section class="ctrl">
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+   <h2 style="font-size:19px;color:var(--navy)">Commandes</h2>
+   <label class="sl">☀️ Ensoleillement : <span id="lumTxt">70 %</span><input type="range" id="lum" min="0" max="100" value="70" aria-label="Ensoleillement"></label>
+   <div class="row"><button class="btn light" id="day">☀️ Plein jour</button><button class="btn light" id="night">🌙 Nuit</button></div>
+   <div class="row"><button class="btn" id="add">🗑️ Jeter un sac</button><button class="btn light" id="truck">🚛 Le camion vide la poubelle</button></div>
+   <div class="row"><label style="display:flex;gap:6px;align-items:center;font-size:15px"><input type="checkbox" id="slow"> Ralenti</label><button class="btn light" id="reset">↺ Recommencer</button></div>
+   <p class="note">Le compactage démarre tout seul quand le taux de remplissage atteint 80 %, si la batterie est à 15 % ou plus (3 compactages au maximum).</p>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+   <div class="data">
+    <div><small>Puissance du panneau</small><b id="pw">0 W</b></div>
+    <div><small>Batterie</small><b id="bat">80 %</b></div>
+    <div><small>Remplissage</small><b id="taux">0 %</b></div>
+    <div><small>Compactages</small><b id="comp">0 / 3</b></div>
+   </div>
+   <div class="msg" id="msg" aria-live="polite"><b>Que se passe-t-il ?</b><br>Jette des sacs dans la poubelle pour la remplir.</div>
+  </div>
+ </section>
+
+ <section class="card info" id="info" aria-live="polite"><b>Clique sur un bloc du schéma</b> pour découvrir son rôle dans la chaîne d’énergie.</section>
+ <p class="note" style="text-align:center"><a href="poubelle-connectee.html">← Retour à la séquence « La poubelle connectée »</a></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const S = { lum:70, bat:80, taux:0, comp:0, busy:false, sent:false };
+const INFO = {
+ alim:'<b>ALIMENTER – panneau solaire et batterie.</b> Le panneau solaire reçoit l’<b>énergie lumineuse</b> du soleil et la transforme en <b>énergie électrique</b>. Cette énergie est stockée dans la <b>batterie</b>, ce qui permet à la poubelle de fonctionner aussi la nuit.',
+ dist:'<b>DISTRIBUER – carte de puissance.</b> Elle laisse passer ou bloque l’<b>énergie électrique</b> vers le moteur. Elle obéit à l’<b>ordre</b> envoyé par la chaîne d’information (la carte Arduino) : c’est le lien entre les deux chaînes.',
+ conv:'<b>CONVERTIR – moteur électrique.</b> Il transforme l’<b>énergie électrique</b> en <b>énergie mécanique de rotation</b>. Une partie de l’énergie est perdue sous forme de <b>chaleur (énergie thermique)</b> : le moteur chauffe.',
+ trans:'<b>TRANSMETTRE – système vis sans fin.</b> Il transmet le mouvement du moteur et le transforme : la <b>rotation</b> de la vis devient une <b>translation</b> (mouvement en ligne droite) de la plaque de compactage.',
+ bin:'<b>AGIR – compacter les déchets.</b> La plaque descend et écrase les déchets : leur volume diminue, la poubelle peut en recevoir davantage avant le passage du camion.'
+};
+
+function rays(){
+  const g = $('rays'); let h='';
+  for (let i=0;i<12;i++){ const a=i*Math.PI/6; h+=`<line class="ray" x1="${Math.cos(a)*38}" y1="${Math.sin(a)*38}" x2="${Math.cos(a)*52}" y2="${Math.sin(a)*52}"/>`; }
+  g.innerHTML = h;
+}
+function flow(id, on){ $(id).classList.toggle('on', !!on); }
+
+function draw(){
+  const L = S.lum, night = L === 0;
+  $('lumTxt').textContent = night ? '0 % (nuit)' : L + ' %';
+  $('rays').style.opacity = L/100;
+  $('sun').style.opacity = night ? 0 : .35 + .65*L/100;
+  $('moon').setAttribute('opacity', night ? 1 : 0);
+  $('sunLab').textContent = night ? 'Nuit' : 'Soleil';
+  $('sunLab').setAttribute('fill', night ? '#fff' : '#1B2430'); $('statusSvg').setAttribute('fill', night ? '#fff' : '#333');
+  $('lumLab').style.opacity = night ? .25 : 1;
+  $('sky1').setAttribute('stop-color', night ? '#1d2a44' : `hsl(205,${40+L*.6}%,${55+L*.25}%)`);
+  $('sky2').setAttribute('stop-color', night ? '#3b4a68' : '#EEF7FF');
+  const pw = Math.round(L*1.2);
+  $('pw').textContent = pw + ' W';
+  flow('f0', L>0); flow('fc', L>0 && S.bat<100);
+  const b = Math.round(S.bat);
+  $('bat').textContent = $('batTxt').textContent = b + ' %';
+  $('batFill').setAttribute('width', 76*S.bat/100);
+  $('batFill').setAttribute('fill', b<15 ? '#E53935' : b<40 ? '#FB8C00' : '#43A047');
+  $('batState').textContent = S.busy ? 'se décharge (moteur)' : (L>0 ? (b>=100 ? 'chargée' : 'en charge') : 'aucune charge (nuit)');
+  const t = Math.round(S.taux);
+  $('taux').textContent = $('tauxTxt').textContent = t + ' %';
+  const hgt = 228*t/100; $('waste').setAttribute('height', hgt); $('waste').setAttribute('y', 462-hgt);
+  $('comp').textContent = S.comp + ' / 3';
+  $('add').disabled = S.busy || t >= 100;
+}
+function say(html){ $('msg').innerHTML = '<b>Que se passe-t-il ?</b><br>' + html; }
+
+function setRun(on){
+  S.busy = on;
+  ['f1','f2','f3','f4'].forEach(f=>flow(f,on));
+  $('rotor').classList.toggle('on',on); $('screw').classList.toggle('on',on); $('heat').classList.toggle('on',on);
+  $('ledPow').setAttribute('fill', on ? '#7CFC00' : '#4a5a4a');
+  document.querySelectorAll('.ordre').forEach(e=>e.classList.toggle('on',on));
+  $('statusSvg').textContent = on ? 'État : compactage en cours' : 'État : en attente';
+}
+
+function compact(){
+  const slow = $('slow').checked ? 2.6 : 1;
+  setRun(true); draw();
+  say('La carte Arduino envoie l’<b>ordre de compacter</b>. La carte de puissance <b>distribue</b> l’énergie électrique de la batterie au moteur, qui la <b>convertit</b> en rotation ; la vis sans fin la <b>transmet</b> à la plaque, qui descend.');
+  const top = 234, target = 462 - 228*S.taux/100 - 10;
+  $('plate').style.transitionDuration = (1.6*slow)+'s';
+  $('plate').style.transform = `translateY(${Math.max(0,target-top)}px)`;
+  setTimeout(()=>{
+    S.taux = Math.round(S.taux*0.45); draw();
+    $('plate').style.transform = `translateY(${Math.max(0, 462-228*S.taux/100-10-top)}px)`;
+  }, 1700*slow);
+  setTimeout(()=>{ $('plate').style.transform='translateY(0)'; }, 2900*slow);
+  setTimeout(()=>{
+    S.comp++; S.bat = Math.max(0, S.bat-15); setRun(false); draw();
+    say(`Compactage n°${S.comp} terminé : le volume des déchets a diminué. La batterie a fourni de l’énergie (−15 %).`);
+  }, 4300*slow);
+}
+
+function addBag(){
+  if (S.busy) return;
+  if (S.taux >= 100){ say('La poubelle est pleine. En attente du camion.'); return; }
+  S.taux = Math.min(100, S.taux + 12); draw();
+  if (S.taux >= 80){
+    if (S.comp < 3 && S.bat >= 15) return compact();
+    if (!S.sent){ S.sent = true; }
+    say(S.bat < 15
+      ? '🔋 Batterie trop faible (moins de 15 %) : la chaîne d’énergie ne peut pas faire tourner le moteur. Pas de compactage : la poubelle prévient le service de collecte. Augmente l’ensoleillement pour recharger la batterie.'
+      : '🚛 Déjà 3 compactages : la poubelle est pleine. Pas de nouveau compactage, la poubelle prévient le service de collecte.');
+  } else say(`Sac jeté : le taux de remplissage est de ${Math.round(S.taux)} %. Le compactage démarrera à 80 %.`);
+}
+
+// recharge continue de la batterie
+setInterval(()=>{
+  if (!S.busy && S.lum > 0 && S.bat < 100){ S.bat = Math.min(100, S.bat + S.lum*0.012); draw(); }
+}, 500);
+
+$('lum').addEventListener('input', e=>{ S.lum = +e.target.value; draw(); if (S.lum===0) say('C’est la nuit : le panneau solaire ne reçoit plus d’énergie lumineuse. La poubelle fonctionne grâce à l’énergie <b>stockée dans la batterie</b>.'); });
+$('day').onclick = ()=>{ $('lum').value = S.lum = 100; draw(); say('Plein soleil : le panneau solaire produit beaucoup d’énergie électrique et recharge la batterie.'); };
+$('night').onclick = ()=>{ $('lum').value = S.lum = 0; draw(); say('C’est la nuit : le panneau solaire ne reçoit plus d’énergie lumineuse. La poubelle fonctionne grâce à l’énergie <b>stockée dans la batterie</b>.'); };
+$('add').onclick = addBag;
+$('truck').onclick = ()=>{ if (S.busy) return; S.taux=0; S.comp=0; S.sent=false; draw(); say('✅ Le camion a vidé la poubelle. Le compteur de compactages revient à 0.'); };
+$('reset').onclick = ()=>{ if (S.busy) return; Object.assign(S,{lum:70,bat:80,taux:0,comp:0,sent:false}); $('lum').value=70; draw(); say('Jette des sacs dans la poubelle pour la remplir.'); };
+$('slow').onchange = e => $('stage').classList.toggle('slow', e.target.checked);
+document.querySelectorAll('.blk').forEach(g=>{
+  const show = ()=>{ document.querySelectorAll('.blk').forEach(x=>x.classList.remove('sel')); g.classList.add('sel'); $('info').innerHTML = INFO[g.dataset.b]; };
+  g.addEventListener('click', show);
+  g.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' '){ e.preventDefault(); show(); } });
+});
+rays(); draw();
+</script>
+</body>
+</html>
