@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le doigt mécanique de la station vélo</title>
-<meta name="claude:search" content="Simulation interactive d'une borne de station de vélos en libre-service, vue en coupe, qui montre le verrouillage et le déverrouillage du vélo par un doigt mécanique. L'élève badge, retire puis ramène le vélo et voit le moteur, l'engrenage et la crémaillère bouger, pendant que la chaîne d'énergie (alimenter, distribuer, convertir, transmettre, agir) s'allume. Ressource de technologie pour le collège, avec un petit questionnaire.">
+<meta name="claude:search" content="Simulation interactive d'une borne de station de vélos en libre-service, vue en coupe, qui montre le verrouillage et le déverrouillage du vélo par un doigt mécanique. L'élève badge, retire puis ramène le vélo et voit le électroaimant attirer le noyau et le ressort repousser le doigt, pendant que la chaîne d'énergie (alimenter, distribuer, convertir, transmettre, agir) s'allume. Ressource de technologie pour le collège, avec un petit questionnaire.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: atelier de techno, clair et précis, pour des élèves de 4e
    IDEA: une planche de dessin technique en coupe qui s'anime
-   PICTURE: la borne en coupe, moteur > engrenage > crémaillère > doigt > ergot du vélo
-   COLOUR and TYPE: blanc, noir, bleu électrique, orange rotation, rouge translation ; Archivo
+   PICTURE: la borne en coupe, électroaimant > noyau + ressort > doigt > ergot du vélo
+   COLOUR and TYPE: blanc, noir, bleu électrique, rouge translation ; Archivo
    LAYOUT: titre court, simulation en grand, chaîne d'énergie dessous, quiz à la fin */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1013);--ink:light-dark(#111418,#eceef1);--mut:light-dark(#5d6570,#9aa3ad);--line:light-dark(#d9dde2,#2a2f36);--panel:light-dark(#f4f5f7,#171a1f);--metal:light-dark(#c3c9d1,#59616c);--metal2:light-dark(#8e97a3,#3d444d);--elec:#1f6feb;--rot:#f08a00;--tra:#e4002b;--ok:#0a8f4e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -53,18 +53,19 @@ svg [data-b]{transition:opacity .2s}
 svg .hl *{stroke:var(--tra)!important;stroke-width:3px}
 svg.focus [data-b]:not(.hl){opacity:.3}
 .wire{fill:none;stroke:var(--metal2);stroke-width:3}
-.wire.on{stroke-dasharray:6 6;animation:flow .5s linear infinite}
+.wire.on{stroke:var(--elec);stroke-dasharray:6 6;animation:flow .5s linear infinite}
+#field.on{opacity:1;animation:flow .6s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-12}}
 @media(max-width:820px){.sim{grid-template-columns:1fr}}
 </style>
 <section class="band">
   <div class="top">
     <h1>Le doigt mécanique de la borne</h1>
-    <p>Séance : la chaîne d'énergie de la station vélo</p>
+    <p>Séance 4 : comment l’énergie arrive-t-elle jusqu’au verrou ?</p>
   </div>
   <div class="sim">
     <div class="fig">
-      <svg id="svg" viewBox="0 0 560 400" role="img" aria-label="Vue en coupe de la borne : moteur, engrenage, crémaillère, doigt et ergot du vélo">
+      <svg id="svg" viewBox="0 0 560 400" role="img" aria-label="Vue en coupe de la borne : électroaimant, noyau, ressort, doigt et ergot du vélo">
         <defs><clipPath id="clip"><rect width="560" height="400" rx="12"/></clipPath></defs>
         <g clip-path="url(#clip)">
         <!-- borne -->
@@ -72,12 +73,11 @@ svg.focus [data-b]:not(.hl){opacity:.3}
         <rect x="384" y="10" width="12" height="226" fill="var(--metal2)"/>
         <rect x="384" y="274" width="12" height="108" fill="var(--metal2)"/>
         <!-- fils -->
-        <path id="wA" class="wire" d="M80 118V315"/>
-        <path id="wB" class="wire" d="M110 118V315"/>
-        <g data-b="alim"><path id="wP" class="wire" d="M230 342H200"/></g>
+        <g data-b="conv"><path id="wA" class="wire" d="M80 315V92H226"/><path id="wB" class="wire" d="M110 315V122H226"/></g>
+        <g data-b="alim"><path id="wP" class="wire" d="M230 342H200"/><path id="wN" class="wire" d="M340 342H384"/></g>
         <g data-b="info"><path id="wC" class="wire" d="M180 263V315"/><path id="wR" class="wire" d="M396 150H375V305H190V315"/></g>
         <!-- ergot + vélo -->
-        <g id="ergot" data-b="velo">
+        <g id="ergot" data-b="agir">
           <rect x="215" y="240" width="255" height="30" rx="3" fill="var(--metal)" stroke="var(--metal2)"/>
           <rect x="246" y="240" width="16" height="30" fill="var(--metal2)" opacity=".7"/>
           <path d="M470 255L520 340" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
@@ -94,25 +94,26 @@ svg.focus [data-b]:not(.hl){opacity:.3}
         <!-- guides -->
         <rect x="238" y="195" width="8" height="38" fill="var(--metal2)"/>
         <rect x="262" y="195" width="8" height="38" fill="var(--metal2)"/>
-        <!-- moteur -->
-        <g data-b="conv">
-          <rect x="50" y="72" width="90" height="46" rx="6" fill="var(--elec)" stroke="var(--elec)"/>
-          <rect x="140" y="92" width="20" height="6" fill="var(--metal2)"/>
-          <text class="in" x="95" y="100" text-anchor="middle">Moteur</text>
-        </g>
-        <!-- engrenages + crémaillère -->
+        <!-- ressort + noyau + doigt (mobiles) -->
         <g data-b="trans">
-          <g id="gM"></g><g id="gB"></g>
-          <circle cx="160" cy="95" r="3" fill="var(--ink)"/><circle cx="208" cy="95" r="4" fill="var(--ink)"/>
-          <line id="mark" x1="208" y1="95" x2="236" y2="95" stroke="var(--ink)" stroke-width="2"/>
-          <text x="150" y="48" text-anchor="middle">Engrenage (réducteur)</text>
-          <text x="282" y="110">Crémaillère</text>
+          <rect x="232" y="12" width="44" height="6" fill="var(--metal2)"/>
+          <path id="spring" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="288" y="34">Ressort de rappel</text>
         </g>
         <g id="slider">
-          <g data-b="trans"><path id="rack" fill="var(--rot)" stroke="var(--rot)"/></g>
-          <g data-b="agir"><path d="M248 190H260V219Q260 225 254 225Q248 225 248 219Z" fill="var(--tra)" stroke="var(--tra)"/></g>
+          <g data-b="trans"><rect x="248" y="40" width="13" height="150" rx="2" fill="var(--metal)" stroke="var(--metal2)"/></g>
+          <g data-b="trans"><path d="M248 190H261V219Q261 225 254.5 225Q248 225 248 219Z" fill="var(--tra)" stroke="var(--tra)"/></g>
         </g>
-        <text x="282" y="214" data-b="agir">Doigt</text>
+        <text x="288" y="170" data-b="trans">Noyau mobile</text>
+        <text x="282" y="214" data-b="trans">Doigt</text>
+        <!-- électroaimant -->
+        <g data-b="conv">
+          <path id="field" d="M226 78Q190 105 226 132M282 78Q318 105 282 132M226 70Q170 105 226 140M282 70Q338 105 282 140" fill="none" stroke="var(--elec)" stroke-width="2" stroke-dasharray="4 4" opacity="0"/>
+          <rect x="226" y="72" width="20" height="66" rx="3" fill="var(--elec)"/>
+          <rect x="262" y="72" width="20" height="66" rx="3" fill="var(--elec)"/>
+          <path d="M226 80h20M226 88h20M226 96h20M226 104h20M226 112h20M226 120h20M226 128h20M262 80h20M262 88h20M262 96h20M262 104h20M262 112h20M262 120h20M262 128h20" stroke="#fff" stroke-opacity=".45"/>
+          <text x="140" y="62" text-anchor="middle">Électroaimant</text><text x="140" y="76" text-anchor="middle">(bobine)</text>
+        </g>
         <!-- lecteur badge -->
         <g data-b="info">
           <rect x="396" y="96" width="26" height="80" rx="4" fill="var(--ink)"/>
@@ -120,21 +121,21 @@ svg.focus [data-b]:not(.hl){opacity:.3}
           <path d="M403 138q6 6 0 12M408 134q9 10 0 20M413 130q12 14 0 28" fill="none" stroke="var(--bg)" stroke-width="2"/>
           <text x="430" y="132">Lecteur</text><text x="430" y="148">de badge</text>
         </g>
-        <!-- carte + batterie -->
+        <!-- relais + transformateur -->
         <g data-b="dist"><rect x="50" y="315" width="150" height="55" rx="6" fill="#0d5c3a"/><text class="in" x="125" y="347" text-anchor="middle">Relais</text></g>
-        <g data-b="alim"><rect x="230" y="315" width="110" height="55" rx="6" fill="var(--metal2)"/><text class="in" x="285" y="338" text-anchor="middle">Batterie</text><text class="in" x="285" y="354" text-anchor="middle">12 V</text></g>
+        <g data-b="alim"><rect x="230" y="315" width="110" height="55" rx="6" fill="var(--metal2)"/><text class="in" x="285" y="338" text-anchor="middle">Transfor-</text><text class="in" x="285" y="354" text-anchor="middle">mateur</text><text x="352" y="334">réseau</text></g>
         </g>
       </svg>
     </div>
     <div class="side">
-      <div class="status"><b id="sTitle">Vélo verrouillé</b><span id="sText">Le doigt est descendu dans le trou de l'ergot : impossible de sortir le vélo.</span></div>
+      <div class="status"><b id="sTitle">Vélo verrouillé</b><span id="sText">Le ressort pousse le doigt dans le trou de l’ergot : impossible de sortir le vélo.</span></div>
       <div class="btns">
         <button id="bBadge" class="main">Badger pour louer</button>
         <button id="bOut">Retirer le vélo</button>
         <button id="bIn">Ramener le vélo</button>
       </div>
       <dl class="vals">
-        <dt>Moteur</dt><dd id="vMot">à l'arrêt</dd>
+        <dt>Électroaimant</dt><dd id="vMot">non alimenté</dd>
         <dt>Doigt</dt><dd id="vDoigt">descendu (verrouillé)</dd>
         <dt>Capteur</dt><dd id="vCap">vélo détecté</dd>
       </dl>
@@ -157,10 +158,10 @@ svg.focus [data-b]:not(.hl){opacity:.3}
 @media(max-width:760px){.chain{grid-template-columns:1fr;gap:30px}.blk:not(:last-child)::after{left:0;right:0;top:100%;width:auto;transform:none;padding:4px 0 0 44px;text-align:left;background:linear-gradient(var(--c),var(--c)) 24px 2px/4px 24px no-repeat}}
 </style>
 <section class="band">
-  <h2>La chaîne d'énergie du doigt mécanique</h2>
+  <h2>La chaîne d’énergie du verrou</h2>
   <p>Clique sur un bloc pour repérer le composant sur la borne. Pendant le mouvement, les blocs qui travaillent s'allument.</p>
   <div class="chain" id="chain"></div>
-  <div class="legend"><span><i style="background:var(--elec)"></i>Énergie électrique</span><span><i style="background:var(--rot)"></i>Énergie mécanique de rotation</span><span><i style="background:var(--tra)"></i>Énergie mécanique de translation</span></div>
+  <div class="legend"><span><i style="background:var(--elec)"></i>Énergie électrique</span><span><i style="background:var(--tra)"></i>Énergie mécanique de translation</span></div>
 </section>
 
 <style>
@@ -180,44 +181,34 @@ svg.focus [data-b]:not(.hl){opacity:.3}
 <script>
 {
 const $=id=>document.getElementById(id);
-const M=2.4, ZM=10, ZB=30, RM=12, RB=36, TRAVEL=43, PITCH=Math.PI*M;
-function gear(cx,cy,z,r,off){const ra=r+M,rf=r-1.25*M,s=2*Math.PI/z;let pts=[];
-  for(let i=0;i<z;i++){const c=i*s+off;[[rf,-.36],[ra,-.16],[ra,.16],[rf,.36]].forEach(([rr,k])=>pts.push((cx+rr*Math.cos(c+k*s)).toFixed(1)+','+(cy+rr*Math.sin(c+k*s)).toFixed(1)))}
-  return `<polygon points="${pts.join(' ')}" fill="var(--rot)" stroke="var(--rot)" stroke-linejoin="round" opacity=".92"/><circle cx="${cx}" cy="${cy}" r="${rf-4}" fill="var(--panel)" opacity=".45"/>`}
-$('gM').innerHTML=gear(160,95,ZM,RM,Math.PI/ZM);
-$('gB').innerHTML=gear(208,95,ZB,RB,0);
-let d='M247 30H261V190H247Z';
-for(let k=-9;k<12;k++){const y=95+(k+.5)*PITCH;if(y<33||y>187)continue;d+=`M247 ${(y-.36*PITCH).toFixed(1)}L241.6 ${(y-.16*PITCH).toFixed(1)}V${(y+.16*PITCH).toFixed(1)}L247 ${(y+.36*PITCH).toFixed(1)}Z`}
-$('rack').setAttribute('d',d);
-
+const TRAVEL=43;
 const BL=[
- {k:'alim',t:'Alimenter',s:'Batterie 12 V (rechargée par le réseau)',e:'électrique',c:'var(--elec)'},
- {k:'dist',t:'Distribuer',s:'Relais : envoie le courant au moteur et choisit son sens',e:'électrique',c:'var(--elec)'},
- {k:'conv',t:'Convertir',s:'Moteur électrique',e:'rotation',c:'var(--rot)'},
- {k:'trans',t:'Transmettre',s:'Engrenage (réduit la vitesse) + pignon-crémaillère (rotation → translation)',e:'translation',c:'var(--tra)'},
- {k:'agir',t:'Agir',s:'Doigt mécanique : bloque ou libère l’ergot du vélo',e:'',c:''}];
+ {k:'alim',t:'Alimenter',s:'Transformateur : adapte l’énergie électrique du réseau',e:'élec.',c:'var(--elec)'},
+ {k:'dist',t:'Distribuer',s:'Relais : laisse passer ou coupe le courant vers l’électroaimant',e:'élec.',c:'var(--elec)'},
+ {k:'conv',t:'Convertir',s:'Électroaimant : attire le noyau (électrique → mécanique)',e:'transl.',c:'var(--tra)'},
+ {k:'trans',t:'Transmettre',s:'Noyau et doigt métallique (le ressort le renvoie en bas)',e:'transl.',c:'var(--tra)'},
+ {k:'agir',t:'Action',s:'Verrouiller ou déverrouiller l’ergot du vélo',e:'',c:''}];
 $('chain').innerHTML=BL.map(b=>`<button class="blk" data-k="${b.k}" data-e="${b.e}" style="--c:${b.c}"><b>${b.t}</b><span>${b.s}</span></button>`).join('');
 const svg=$('svg');let sel=null;
 $('chain').addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b)return;const k=b.dataset.k;sel=sel===k?null:k;
   document.querySelectorAll('.blk').forEach(x=>x.classList.toggle('sel',x.dataset.k===sel));
   svg.classList.toggle('focus',!!sel);svg.querySelectorAll('[data-b]').forEach(g=>g.classList.toggle('hl',g.dataset.b===sel));});
 
-const S={p:1,bx:0,dir:0,busy:false,state:'locked',speed:.75,info:false};
+const S={p:1,bx:0,on:false,moving:false,busy:false,state:'locked',speed:.75,info:false};
+function springPath(bottom){const top=18,n=8,h=(bottom-top)/(n*2);let d=`M254.5 ${top}`;
+  for(let i=0;i<n*2;i++)d+=`L${i%2?247:262} ${(top+h*(i+.5)).toFixed(1)}`;return d+`L254.5 ${bottom}`}
 function render(){
-  const tb=S.p*TRAVEL/RB*180/Math.PI, tm=-tb*ZB/ZM;
-  $('gB').setAttribute('transform',`rotate(${tb} 208 95)`);$('mark').setAttribute('transform',`rotate(${tb} 208 95)`);
-  $('gM').setAttribute('transform',`rotate(${tm} 160 95)`);
   $('slider').setAttribute('transform',`translate(0 ${S.p*TRAVEL})`);
+  $('spring').setAttribute('d',springPath(40+S.p*TRAVEL));
   $('ergot').setAttribute('transform',`translate(${S.bx} 0)`);
-  const here=S.bx<2;$('lever').setAttribute('d',here?'M205 250L215 249':'M205 250L217 243');
-  $('vCap').textContent=here?'vélo détecté':'pas de vélo';
+  const here=S.bx<2,near=S.bx<120;$('lever').setAttribute('d',here?'M205 250L215 249':'M205 250L217 243');
+  $('vCap').textContent=here?'vélo détecté':near?'vélo en approche':'pas de vélo';
   $('vDoigt').textContent=S.p>.98?'descendu (verrouillé)':S.p<.02?'remonté (déverrouillé)':`en mouvement (${Math.round(S.p*12)} mm)`;
-  $('vMot').textContent=S.dir===0?'à l’arrêt':S.dir>0?'tourne dans le sens 1 (verrouiller)':'tourne dans le sens 2 (déverrouiller)';
-  const on=S.dir!==0;
-  ['wA','wB'].forEach((w,i)=>{const el=$(w);el.classList.toggle('on',on);el.style.stroke=on?((i===0)===(S.dir<0)?'var(--tra)':'var(--ink)'):''});
-  $('wP').classList.toggle('on',on);$('wP').style.stroke=on?'var(--elec)':'';
+  $('vMot').textContent=S.on?'alimenté : il attire le noyau':'non alimenté';
+  ['wA','wB','wP','wN'].forEach(w=>$(w).classList.toggle('on',S.on));
+  $('field').classList.toggle('on',S.on);
   ['wC','wR'].forEach(w=>$(w).classList.toggle('on',S.info));
-  document.querySelectorAll('.blk').forEach(b=>b.classList.toggle('on',on));
+  document.querySelectorAll('.blk').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',S.on&&k!=='agir'&&k!=='trans'||S.moving&&(k==='trans'||k==='agir'))});
   $('bBadge').disabled=S.busy||S.state!=='locked';$('bOut').disabled=S.busy||S.state!=='unlocked';$('bIn').disabled=S.busy||S.state!=='empty';
 }
 function status(t,x){$('sTitle').textContent=t;$('sText').textContent=x}
@@ -225,36 +216,45 @@ function log(t){const li=document.createElement('li');li.textContent=t;$('log').
 function tween(ms,fn){return new Promise(res=>{let t0=null;const step=ts=>{if(t0===null)t0=ts;const f=Math.min(1,(ts-t0)/(ms/S.speed));fn(f);render();f<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)})}
 const ease=f=>f<.5?2*f*f:1-((-2*f+2)**2)/2;
 const wait=ms=>tween(ms,()=>{});
+async function attirer(){
+  S.on=true;log('Alimenter : le transformateur fournit une énergie électrique adaptée.');log('Distribuer : le relais se ferme et envoie le courant dans l’électroaimant.');
+  await wait(500);log('Convertir : l’électroaimant attire le noyau (énergie électrique → énergie mécanique).');
+  S.moving=true;await tween(900,f=>{S.p=1-ease(f)});S.moving=false;
+  log('Transmettre : le noyau tire le doigt vers le haut, le ressort se comprime.');}
+async function relacher(){
+  S.on=false;log('Le relais coupe le courant : l’électroaimant n’attire plus le noyau.');
+  S.moving=true;await tween(700,f=>{S.p=ease(f)});S.moving=false;
+  log('Le ressort repousse le noyau et le doigt vers le bas.');}
 
-$('bBadge').onclick=async()=>{S.busy=true;$('log').innerHTML='';
+$('bBadge').onclick=async()=>{S.busy=true;$('log').innerHTML='';render();
   S.info=true;log('Chaîne d’information : le lecteur lit le badge, le système vérifie l’abonnement.');
-  let n=0;await tween(1200,f=>{$('led').setAttribute('fill',Math.floor(f*6)%2?'var(--elec)':'var(--bg)')});S.info=false;
-  status('Déverrouillage…','Le relais envoie le courant au moteur dans le sens 2.');
-  log('Alimenter : la batterie fournit l’énergie électrique.');log('Distribuer : le relais alimente le moteur dans le sens 2.');
-  S.dir=-1;log('Convertir : le moteur transforme l’énergie électrique en rotation.');
-  setTimeout(()=>log('Transmettre : l’engrenage ralentit, la crémaillère transforme la rotation en translation.'),600/S.speed);
-  await tween(2600,f=>{S.p=1-ease(f)});S.dir=0;
-  log('Agir : le doigt remonte et libère l’ergot du vélo.');
+  await tween(1200,f=>{$('led').setAttribute('fill',Math.floor(f*6)%2?'var(--elec)':'var(--bg)')});S.info=false;
+  status('Déverrouillage…','Le relais alimente l’électroaimant : il attire le noyau et le doigt.');
+  await attirer();
+  log('Action : le doigt est remonté, l’ergot du vélo est libéré.');
   $('led').setAttribute('fill','var(--ok)');S.state='unlocked';S.busy=false;
-  status('Vélo déverrouillé','Le doigt est remonté. Tu peux retirer le vélo.');render()};
+  status('Vélo déverrouillé','L’électroaimant reste alimenté et retient le doigt en haut. Tu peux retirer le vélo.');render()};
 $('bOut').onclick=async()=>{S.busy=true;render();await tween(1500,f=>{S.bx=320*ease(f)});
   log('Le capteur ne détecte plus de vélo.');$('led').setAttribute('fill','var(--metal2)');
-  S.state='empty';S.busy=false;status('Borne libre','Le doigt reste remonté pour accueillir un vélo.');render()};
-$('bIn').onclick=async()=>{S.busy=true;$('log').innerHTML='';render();await tween(1600,f=>{S.bx=320*(1-ease(f))});
-  S.info=true;log('Chaîne d’information : le capteur détecte l’ergot, le système donne l’ordre de verrouiller.');await wait(700);S.info=false;
-  status('Verrouillage…','Le relais inverse le sens du courant : le moteur tourne dans le sens 1.');
-  S.dir=1;log('Le moteur tourne dans l’autre sens : le doigt descend.');
-  await tween(2600,f=>{S.p=ease(f)});S.dir=0;
-  log('Agir : le doigt entre dans le trou de l’ergot, le vélo est bloqué.');
+  await relacher();
+  S.state='empty';S.busy=false;status('Borne libre','Plus de courant : le ressort a redescendu le doigt.');render()};
+$('bIn').onclick=async()=>{S.busy=true;$('log').innerHTML='';render();await tween(1000,f=>{S.bx=320-220*ease(f)});
+  S.info=true;log('Chaîne d’information : le capteur détecte le vélo qui arrive, le système donne l’ordre d’ouvrir.');await wait(700);S.info=false;
+  status('Ouverture…','L’électroaimant remonte le doigt pour laisser entrer l’ergot.');
+  await attirer();
+  await tween(900,f=>{S.bx=100*(1-ease(f))});log('L’ergot est en place sous le doigt.');
+  status('Verrouillage…','Le relais coupe le courant : le ressort pousse le doigt dans l’ergot.');
+  await relacher();
+  log('Action : le doigt entre dans le trou de l’ergot, le vélo est bloqué.');
   $('led').setAttribute('fill','var(--tra)');S.state='locked';S.busy=false;
-  status('Vélo verrouillé','Le doigt est descendu dans le trou de l’ergot : impossible de sortir le vélo.');render()};
+  status('Vélo verrouillé','Le ressort pousse le doigt dans le trou de l’ergot : impossible de sortir le vélo.');render()};
 $('speed').oninput=e=>{S.speed=+e.target.value;$('vSpeed').textContent='×'+String(S.speed).replace('.',',')};
 S.speed=+$('speed').value;
 
 const Q=[
- {q:'Quel composant convertit l’énergie électrique en énergie mécanique ?',o:['La batterie','Le moteur électrique','La crémaillère'],a:1,x:'Le moteur reçoit de l’électricité et produit une rotation.'},
- {q:'Quel système transforme la rotation en translation ?',o:['Le pignon-crémaillère','Le relais','Le capteur de présence'],a:0,x:'La roue dentée tourne et fait glisser la crémaillère, donc le doigt.'},
- {q:'Comment le doigt peut-il monter puis descendre ?',o:['On change de moteur','Le relais inverse le sens du courant dans le moteur','Le vélo pousse le doigt'],a:1,x:'En inversant le courant, le moteur tourne dans l’autre sens.'},
+ {q:'Quel composant convertit l’énergie électrique en énergie mécanique ?',o:['Le transformateur','L’électroaimant','Le doigt métallique'],a:1,x:'Quand il est alimenté, l’électroaimant attire le noyau : l’énergie électrique devient mécanique.'},
+ {q:'Quel mouvement fait le doigt métallique ?',o:['Une rotation','Une translation : il monte et descend','Il ne bouge pas'],a:1,x:'Le doigt glisse en ligne droite, vers le haut ou vers le bas.'},
+ {q:'Que se passe-t-il quand le relais coupe le courant ?',o:['Le doigt reste en haut','Le ressort repousse le doigt vers le bas','Le transformateur se met à tourner'],a:1,x:'Sans courant, l’électroaimant n’attire plus : le ressort renvoie le doigt dans l’ergot.'},
  {q:'Le capteur de présence appartient à quelle chaîne ?',o:['La chaîne d’énergie','La chaîne d’information'],a:1,x:'Il acquiert une information (vélo présent ou non), il ne transmet pas d’énergie au doigt.'}];
 $('quiz').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}<small></small></div>`).join('');
 $('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.q'),q=Q[+box.dataset.i];
